@@ -1,0 +1,26 @@
+name: seal-build
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.16.0
+          cache: npm
+      - name: Use the npm that packed the public tarball
+        run: npm i -g npm@11.13.0
+      - name: Install dependencies
+        run: npm install
+      - name: Pack
+        run: npm pack
+      - uses: actions/upload-artifact@v4
+        with:
+          name: brace-expansion-tgz
+          path: brace-expansion-*.tgz
+          if-no-files-found: error

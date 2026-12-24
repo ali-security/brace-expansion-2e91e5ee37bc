@@ -1,9 +1,23 @@
 sudo: false
+# ppc64le dropped: those jobs sit queued indefinitely on the ali-security fork, so the build never reaches a verdict.
 arch:
  - amd64
- - ppc64le
+# focal (glibc 2.31) so the Node 24 leg can run.
+dist: focal
 language: node_js
 node_js:
+  - "24"
   - "10"
   - "12"
   - "14"
+script:
+  - |
+    if [ "$(node -p 'process.versions.node.split(".")[0]')" -ge 18 ]; then
+      npm test
+    else
+      # These files cannot load on Node 10/12/14: redos.js is an ES module on node:test (Node >= 18);
+      # unbound-recursion.js uses the global `performance` (Node >= 16). They run on the Node 24 leg.
+      LEGACY_TESTS=$(ls test/*.js | grep -v -E '^test/(redos|unbound-recursion)\.js$')
+      echo "Legacy Node test files: $LEGACY_TESTS"
+      node node_modules/.bin/tape $LEGACY_TESTS
+    fi
